@@ -22,20 +22,28 @@ echo 'input-1 = "test-3"'    > envs/test-3.tfvars
 
 allow_diff "id *=.*"
 approve "$tfww plan --all"
+expect_exit_code 1
+touch plans/orphan.tfplan
 allow_diff "id *=.*"
 approve "$tfww apply --plan-all"
+expect_exit_code 0
+rm -f plans/orphan.tfplan
 
 describe "plan --all -D and apply --plan-all"
 allow_diff "id *=.*"
 approve "$tfww plan --all -D"
+expect_exit_code 1
 allow_diff "id *=.*"
 approve "$tfww apply --plan-all" "_tfww_apply_destroy_plan"
+expect_exit_code 0
 
 describe "apply --all -y and apply --all -D -y"
 allow_diff "id *=.*"
 approve "$tfww apply --all -y"
+expect_exit_code 1
 allow_diff "id *=.*"
 approve "$tfww apply --all -D -y"
+expect_exit_code 1
 
 # Clean
 it "cleanup"

@@ -1,3 +1,4 @@
+==> envs/test-1.tfvars
 [0m[32mSwitched to workspace "test-1".[0m
 
 Terraform used the selected providers to generate the following execution
@@ -25,6 +26,7 @@ Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
 Outputs:
 
 [0moutput-1 = "changes"
+==> envs/test-2.tfvars
 [0m[32mSwitched to workspace "test-2".[0m
 [33m╷[0m[0m
 [33m│[0m [0m[1m[33mWarning: [0m[0m[1mValue for undeclared variable[0m
@@ -47,6 +49,7 @@ Outputs:
 [31m│[0m [0mvalue. Use a -var or -var-file command line argument to provide a value for
 [31m│[0m [0mthis variable.
 [31m╵[0m[0m
+==> envs/test-3.tfvars
 [0m[32mSwitched to workspace "test-3".[0m
 
 Terraform used the selected providers to generate the following execution
@@ -74,6 +77,6 @@ Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
 Outputs:
 
 [0moutput-1 = "test-3"
-envs/test-3.tfvars : ok
 envs/test-1.tfvars : ok
 envs/test-2.tfvars : error
+envs/test-3.tfvars : ok

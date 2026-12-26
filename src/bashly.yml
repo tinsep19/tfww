@@ -27,7 +27,7 @@ commands:
     help: envs/\$workspace.tfvars
     completions:
       dynamic:
-      - ls envs/*.tfvars
+      - compgen -G 'envs/*.tfvars' || true
   examples: |-
     Plan
     - tfww plan envs/\$workspace.tfvars
@@ -61,13 +61,15 @@ commands:
   - long: --refresh-only
     short: -R
     conflicts: [--plan-all, --destroy]
+    help: apply refresh-only
   args:
   - name: file
     validate: tfvars_or_tfplan
     help: envs/\$workspace.tfvars or plans/\$workspace.tfplan
     completions:
       dynamic:
-      - ls envs/*.tfvars plans/*.tfplan
+      - compgen -G 'envs/*.tfvars' || true
+      - compgen -G 'plans/*.tfplan' || true
   examples: |-
     Apply (tfplan)
     - tfww apply plans/\$workspace.tfplan
@@ -97,7 +99,8 @@ commands:
     help: envs/\$workspace.tfvars or plans/\$workspace.tfplan
     completions:
       dynamic:
-      - ls envs/*.tfvars plans/*.tfplan
+      - compgen -G 'envs/*.tfvars' || true
+      - compgen -G 'plans/*.tfplan' || true
   examples:
   - tfww switch envs/\$workspace.tfvars
   - tfww switch plans/\$workspace.tfplan
@@ -112,10 +115,11 @@ commands:
   - name: file
     required: true
     validate: tfvars_or_tfplan
-    help: envs/\$workspace.tfvars plans/\$workspace.tfplan
+    help: envs/\$workspace.tfvars or plans/\$workspace.tfplan
     completions:
       dynamic:
-      - ls envs/*.tfvars plans/*.tfplan
+      - compgen -G 'envs/*.tfvars' || true
+      - compgen -G 'plans/*.tfplan' || true
   examples:
   - tfww show plans/\$workspace.tfplan
   - tfww show envs/\$workspace.tfvars
@@ -127,15 +131,17 @@ commands:
     help: push all .tfstate files in migrates/*.tfstate
   - long: --force
     short: -f
+    help: force push tfstate even if lineage/serial conflicts
   - long: --ignore-remote-version
     short: -r
+    help: ignore remote Terraform version check
   args:
   - name: file
     validate: tfstate
     help: migrates/\${workspace}.tfstate 
     completions:
       dynamic:
-      - ls migrates/*.tfstate
+      - compgen -G 'migrates/*.tfstate' || true
   examples: |-
     ```
     .
@@ -158,9 +164,9 @@ commands:
     for f in */workload/terraform.tfvars ; do
       from_dir="\$(dirname "\$f")"
       ws="\$(dirname "\$from_dir")"
-      terraform -chdir=\$from_dir apply -refresh-only -auto-approval
+      terraform -chdir=\$from_dir apply -refresh-only -auto-approve
       terraform -chdir=\$from_dir state pull > \$base_dir/migrates/\$ws.tfstate
-      cp $f \$base_dir/envs/\$ws.tfvars
+      cp \$f \$base_dir/envs/\$ws.tfvars
       # and/or edit \$ws.tfvars
     done
     tfww push --all -f

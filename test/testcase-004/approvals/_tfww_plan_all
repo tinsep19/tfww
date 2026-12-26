@@ -1,3 +1,4 @@
+==> envs/test-1.tfvars
 [0m[32m[1mCreated and switched to workspace "test-1"![0m[32m
 
 You're now on a new, empty workspace. Workspaces isolate their state,
@@ -28,6 +29,7 @@ Saved the plan to: plans/test-1.tfplan
 
 To perform exactly these actions, run the following command to apply:
     terraform apply "plans/test-1.tfplan"
+==> envs/test-2.tfvars
 [0m[32m[1mCreated and switched to workspace "test-2"![0m[32m
 
 You're now on a new, empty workspace. Workspaces isolate their state,
@@ -54,6 +56,7 @@ for this configuration.[0m
 [31m│[0m [0mvalue. Use a -var or -var-file command line argument to provide a value for
 [31m│[0m [0mthis variable.
 [31m╵[0m[0m
+==> envs/test-3.tfvars
 [0m[32m[1mCreated and switched to workspace "test-3"![0m[32m
 
 You're now on a new, empty workspace. Workspaces isolate their state,
@@ -84,6 +87,6 @@ Saved the plan to: plans/test-3.tfplan
 
 To perform exactly these actions, run the following command to apply:
     terraform apply "plans/test-3.tfplan"
-envs/test-3.tfvars : ok
-envs/test-1.tfvars : ok
+envs/test-1.tfvars : changes
 envs/test-2.tfvars : error
+envs/test-3.tfvars : changes

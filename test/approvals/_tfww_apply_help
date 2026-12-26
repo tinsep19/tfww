@@ -22,7 +22,7 @@ Options:
     Conflicts: --plan-all, --refresh-only
 
   --refresh-only, -R
-
+    apply refresh-only
     Conflicts: --plan-all, --destroy
 
   --help, -h

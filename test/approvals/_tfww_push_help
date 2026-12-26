@@ -9,10 +9,10 @@ Options:
     push all .tfstate files in migrates/*.tfstate
 
   --force, -f
-
+    force push tfstate even if lineage/serial conflicts
 
   --ignore-remote-version, -r
-
+    ignore remote Terraform version check
 
   --help, -h
     Show this help
@@ -43,9 +43,9 @@ Examples:
   for f in */workload/terraform.tfvars ; do
     from_dir="$(dirname "$f")"
     ws="$(dirname "$from_dir")"
-    terraform -chdir=$from_dir apply -refresh-only -auto-approval
+    terraform -chdir=$from_dir apply -refresh-only -auto-approve
     terraform -chdir=$from_dir state pull > $base_dir/migrates/$ws.tfstate
-    cp  $base_dir/envs/$ws.tfvars
+    cp $f $base_dir/envs/$ws.tfvars
     # and/or edit $ws.tfvars
   done
   tfww push --all -f
