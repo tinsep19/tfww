@@ -17,7 +17,7 @@ tfww=../tfww
 
 describe "command help"
   approve "$tfww --help"
-  for subcommand in "switch" "plan" "apply" "push" ; do
+  for subcommand in "switch" "plan" "apply" "show" "push" ; do
     describe "$subcommand command"
       approve "$tfww $subcommand --help"
   done

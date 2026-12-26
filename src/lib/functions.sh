@@ -39,7 +39,23 @@ validate_tfstate () {
 }
 
 switch_or_create_workspace () {
-  terraform workspace select "$1" 2>/dev/null || terraform workspace new "$1"
+  local ws="$1"
+  local workspaces
+  workspaces="$(terraform workspace list)" || return "$?"
+  if printf '%s\n' "$workspaces" | sed 's/^[* ]*//' | grep -Fxq -- "$ws"; then
+    terraform workspace select "$ws"
+  else
+    terraform workspace new "$ws"
+  fi
+}
+
+print_results_summary () {
+  local -n _results="$1"
+  local key
+  (( ${#_results[@]} > 0 )) || return 0
+  while IFS= read -r key; do
+    echo "$key : ${_results[$key]}"
+  done < <(printf '%s\n' "${!_results[@]}" | LC_ALL=C sort)
 }
 
 switch_on () {
@@ -67,6 +83,7 @@ plan_tfvars () {
   ws="$(basename "$1" ".tfvars")"
 
   switch_on "$1" || return "$?"
+  mkdir -p plans
 
   plan_opts+=(-var-file="$1")
   plan_opts+=(-out="plans/$ws.tfplan")

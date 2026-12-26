@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+
+cd "$(dirname -- "${BASH_SOURCE[0]}")" || exit
+source ../approvals.bash
+source ../helpers.bash
+tfww="../../tfww"
+
+describe "testcase-005"
+
+it "setup"
+rm -rf envs plans migrates .terraform terraform.tfstate.d
+
+describe "missing arguments"
+approve "$tfww plan"
+expect_exit_code 1
+approve "$tfww apply"
+expect_exit_code 1
+approve "$tfww push"
+expect_exit_code 1
+
+describe "empty directories (--all / --plan-all)"
+approve "$tfww plan --all" "_tfww_plan_all_empty"
+expect_exit_code 1
+approve "$tfww apply --plan-all" "_tfww_apply_plan_all_empty"
+expect_exit_code 1
+approve "$tfww apply --all -y" "_tfww_apply_all_empty"
+expect_exit_code 1
+approve "$tfww push --all" "_tfww_push_all_empty"
+expect_exit_code 1
+
+describe "conflicting --all / --plan-all with FILE"
+mkdir -p envs plans migrates
+echo 'input-1 = "value-1"' > envs/test-1.tfvars
+touch plans/test-1.tfplan migrates/test-1.tfstate
+
+approve "$tfww plan --all envs/test-1.tfvars"
+expect_exit_code 1
+approve "$tfww apply --all envs/test-1.tfvars"
+expect_exit_code 1
+approve "$tfww apply --plan-all plans/test-1.tfplan"
+expect_exit_code 1
+approve "$tfww push --all migrates/test-1.tfstate"
+expect_exit_code 1
+
+describe "switch before terraform init shows real error"
+mkdir -p uninit/envs
+cat <<'EOF' > uninit/backend.tf
+terraform {
+  backend "s3" {
+    bucket = "dummy-bucket"
+    key    = "dummy.tfstate"
+    region = "us-east-1"
+  }
+}
+EOF
+touch uninit/envs/test-1.tfvars
+local_rc=0
+local_out="$(cd uninit && ../../../tfww switch envs/test-1.tfvars 2>&1)" || local_rc=$?
+rm -rf uninit
+if [[ $local_rc -ne 0 ]] && [[ "$local_out" == *"Backend initialization required"* || "$local_out" == *"terraform init"* ]]; then
+  pass "switch surfaces backend init error (exit $local_rc)"
+else
+  fail "expected switch to surface backend init error, got exit $local_rc: $local_out"
+fi
+
+describe "plan creates missing plans directory"
+rm -rf plans
+terraform init >/dev/null
+terraform workspace select default >/dev/null
+approve "$tfww plan envs/test-1.tfvars"
+expect_exit_code 2
+[[ -f plans/test-1.tfplan ]] || fail "plans/test-1.tfplan was not created"
+
+describe "plan --all with no changes returns 0"
+$tfww apply plans/test-1.tfplan >/dev/null || fail "apply plans/test-1.tfplan failed"
+approve "$tfww plan --all" "_tfww_plan_all_no_changes"
+expect_exit_code 0
+
+describe "push --all skips orphan tfstate"
+rm -f migrates/test-1.tfstate
+touch migrates/orphan.tfstate
+approve "$tfww push --all" "_tfww_push_all_skipped"
+expect_exit_code 0
+
+it "cleanup"
+rm -rf envs plans migrates .terraform terraform.tfstate.d

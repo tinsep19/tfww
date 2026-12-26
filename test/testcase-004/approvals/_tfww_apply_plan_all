@@ -1,3 +1,4 @@
+==> plans/test-1.tfplan
 [0m[32mSwitched to workspace "test-1".[0m
 [0m[1mterraform_data.resource-1: Creating...[0m[0m
 [0m[1mterraform_data.resource-1: Creation complete after 0s [*
@@ -7,6 +8,7 @@ Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
 Outputs:
 
 [0moutput-1 = "changes"
+==> plans/test-3.tfplan
 [0m[32mSwitched to workspace "test-3".[0m
 [0m[1mterraform_data.resource-1: Creating...[0m[0m
 [0m[1mterraform_data.resource-1: Creation complete after 0s [*
@@ -16,5 +18,6 @@ Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
 Outputs:
 
 [0moutput-1 = "test-3"
+plans/orphan.tfplan : skipped (missing envs/orphan.tfvars)
 plans/test-1.tfplan : ok
 plans/test-3.tfplan : ok
