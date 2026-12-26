@@ -1,3 +1,5 @@
+/.bundle/
+/vendor/bundle/
 tfww
 test/.terraform.lock.hcl
 test/.terraform/

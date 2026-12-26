@@ -14,12 +14,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
       - name: Set up environment
         run: |
           sudo apt update
           sudo apt install -y make
-          sudo apt install -y ruby-full
-          sudo gem install bashly
           git clone --depth=1 https://github.com/tfutils/tfenv.git ~/.tfenv
           sudo ln -s ~/.tfenv/bin/* /usr/local/bin
           tfenv install
