@@ -12,7 +12,7 @@ setup :
 .PHONY : build
 build : $(TARGET)
 
-$(TARGET): $(SRCS) Gemfile.lock
+$(TARGET): $(SRCS) bashly-settings.yml Gemfile.lock
 	bundle exec bashly generate --upgrade
 
 .PHONY: all
