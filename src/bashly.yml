@@ -25,8 +25,9 @@ commands:
   - name: file
     validate: tfvars
     help: envs/\$workspace.tfvars
-  completions:
-  - $(ls envs/*.tfvars 2>/dev/null)
+    completions:
+      dynamic:
+      - ls envs/*.tfvars
   examples: |-
     Plan
     - tfww plan envs/\$workspace.tfvars
@@ -64,8 +65,9 @@ commands:
   - name: file
     validate: tfvars_or_tfplan
     help: envs/\$workspace.tfvars or plans/\$workspace.tfplan
-  completions:
-  - $(ls envs/*.tfvars plans/*.tfplan 2>/dev/null)
+    completions:
+      dynamic:
+      - ls envs/*.tfvars plans/*.tfplan
   examples: |-
     Apply (tfplan)
     - tfww apply plans/\$workspace.tfplan
@@ -93,8 +95,9 @@ commands:
     required: true
     validate: tfvars_or_tfplan
     help: envs/\$workspace.tfvars or plans/\$workspace.tfplan
-  completions:
-  - $(ls envs/*.tfvars plans/*.tfplan 2>/dev/null)
+    completions:
+      dynamic:
+      - ls envs/*.tfvars plans/*.tfplan
   examples:
   - tfww switch envs/\$workspace.tfvars
   - tfww switch plans/\$workspace.tfplan
@@ -110,8 +113,9 @@ commands:
     required: true
     validate: tfvars_or_tfplan
     help: envs/\$workspace.tfvars plans/\$workspace.tfplan
-  completions:
-  - $(ls envs/*.tfvars plans/*.tfplan 2>/dev/null)
+    completions:
+      dynamic:
+      - ls envs/*.tfvars plans/*.tfplan
   examples:
   - tfww show plans/\$workspace.tfplan
   - tfww show envs/\$workspace.tfvars
@@ -129,8 +133,9 @@ commands:
   - name: file
     validate: tfstate
     help: migrates/\${workspace}.tfstate 
-  completions:
-  - $(ls migrates/*.tfstate 2>/dev/null)
+    completions:
+      dynamic:
+      - ls migrates/*.tfstate
   examples: |-
     ```
     .
