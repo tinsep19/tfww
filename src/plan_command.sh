@@ -7,9 +7,9 @@ if [[ -n "${args[--all]}" ]]; then
     exit_code="$?"
     set -e
     case "$exit_code" in
-      0) results[$f]="ok" ;;
+      0) results[$f]="ok (no changes)" ;;
       1) results[$f]="error" ;;
-      2) results[$f]="ok (no changes)" ;;
+      2) results[$f]="ok" ;;
       *) results[$f]="unexpected errors"
     esac
   done

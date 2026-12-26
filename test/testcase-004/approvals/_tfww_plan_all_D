@@ -74,6 +74,6 @@ Saved the plan to: plans/test-3.tfplan
 
 To perform exactly these actions, run the following command to apply:
     terraform apply "plans/test-3.tfplan"
-envs/test-3.tfvars : ok (no changes)
-envs/test-1.tfvars : ok (no changes)
+envs/test-3.tfvars : ok
+envs/test-1.tfvars : ok
 envs/test-2.tfvars : error

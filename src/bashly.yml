@@ -100,7 +100,7 @@ commands:
   - tfww switch plans/\$workspace.tfplan
 
 - name: show
-  help: show state or plan with swtiching terraform workspace
+  help: show state or plan with switching terraform workspace
   flags:
   - long: --json
     short: -j

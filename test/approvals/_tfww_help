@@ -11,7 +11,7 @@ Commands:
   plan          plan with switching terraform workspace
   apply         apply with switching terraform workspace
   switch        switch or create terraform workspace
-  show          show state or plan with swtiching terraform workspace
+  show          show state or plan with switching terraform workspace
   push          manually push tfstate for migrate from other terraform project.
 
 Options:
