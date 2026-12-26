@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+
+cd "$(dirname -- "${BASH_SOURCE[0]}")" || exit
+source ../approvals.bash
+source ../helpers.bash
+tfww="$(pwd)/../../tfww"
+
+describe "testcase-006"
+
+it "setup old projects and new root"
+rm -rf tmp_test
+mkdir -p tmp_test/old tmp_test/new/{envs,plans,migrates}
+
+for ws in 000001 000002 000003 ; do
+  mkdir -p "tmp_test/old/$ws/workload"
+  cp main.tf "tmp_test/old/$ws/workload/main.tf"
+  echo "input-1 = \"value-$ws\"" > "tmp_test/old/$ws/workload/terraform.tfvars"
+  terraform -chdir="tmp_test/old/$ws/workload" init >/dev/null
+  terraform -chdir="tmp_test/old/$ws/workload" apply -auto-approve -input=false >/dev/null
+done
+
+cp main.tf tmp_test/new/main.tf
+(
+  set -euo pipefail
+  tmp_state="$(mktemp)"
+  trap 'rm -f "$tmp_state"' EXIT
+  cd tmp_test/old
+  for f in */workload/terraform.tfvars ; do
+    from_dir="$(dirname "$f")"
+    ws="$(dirname "$from_dir")"
+    terraform -chdir="$from_dir" state pull > "$tmp_state"
+    mv "$tmp_state" "../new/migrates/$ws.tfstate"
+    cp "$f" "../new/envs/$ws.tfvars"
+  done
+)
+terraform -chdir=tmp_test/new init >/dev/null
+terraform -chdir=tmp_test/new workspace select default >/dev/null
+
+describe "single file push creates workspace and migrates state"
+(
+  cd tmp_test/new
+  "$tfww" push migrates/000001.tfstate
+  rc=$?
+  [[ $rc -eq 0 ]] || exit 1
+  workspace_shoud_be "000001"
+  state_list="$(terraform state list)"
+  [[ "$state_list" == "terraform_data.resource-1" ]] || {
+    fail "expected terraform_data.resource-1 in state, got: $state_list"
+  }
+  "$tfww" plan envs/000001.tfvars >/dev/null
+  plan_rc=$?
+  [[ $plan_rc -eq 0 ]] || {
+    fail "expected no changes (exit 0) after push, got exit $plan_rc"
+  }
+) && pass "single push migrated 000001 with no changes" || fail "single push failed"
+
+describe "push without -f fails on lineage conflict, succeeds with -f"
+(
+  cd tmp_test/new
+  # Use 000002's state (different lineage) against 000001
+  terraform workspace select 000001 >/dev/null
+  cp migrates/000002.tfstate migrates/000001.tfstate
+  conflict_rc=0
+  conflict_out="$("$tfww" push migrates/000001.tfstate 2>&1)" || conflict_rc=$?
+  [[ $conflict_rc -ne 0 ]] || {
+    fail "expected lineage conflict without -f, got exit 0: $conflict_out"
+  }
+  "$tfww" push migrates/000001.tfstate -f >/dev/null
+  force_rc=$?
+  [[ $force_rc -eq 0 ]] || {
+    fail "expected push -f to succeed, got exit $force_rc"
+  }
+) && pass "lineage conflict rejected without -f and accepted with -f" || fail "force push test failed"
+
+describe "push --all migrates remaining states and skips orphan tfstate"
+(
+  cd tmp_test/new
+  # Restore clean 000001 state by pushing with -f after removing it from migrates?
+  # Instead re-pull 000001 cleanly so all 3 workspaces match their envs/*.tfvars.
+  terraform -chdir="../old/000001/workload" state pull > migrates/000001.tfstate
+  touch migrates/orphan.tfstate
+  "$tfww" push migrates/000001.tfstate -f >/dev/null
+  rm -f migrates/000001.tfstate
+  out="$("$tfww" push --all 2>&1)"
+  rc=$?
+  [[ $rc -eq 0 ]] || fail "expected push --all exit 0, got $rc: $out"
+  expected_summary="$(cat <<'EOF'
+migrates/000002.tfstate : ok
+migrates/000003.tfstate : ok
+migrates/orphan.tfstate : skipped (missing envs/orphan.tfvars)
+EOF
+)"
+  actual_summary="$(printf '%s\n' "$out" | tail -n 3)"
+  [[ "$actual_summary" == "$expected_summary" ]] || {
+    fail "unexpected push --all summary:
+expected:
+$expected_summary
+actual:
+$actual_summary"
+  }
+  plan_out="$("$tfww" plan --all 2>&1)"
+  plan_rc=$?
+  [[ $plan_rc -eq 0 ]] || fail "expected plan --all no changes (exit 0), got $plan_rc: $plan_out"
+  expected_plan_summary="$(cat <<'EOF'
+envs/000001.tfvars : no changes
+envs/000002.tfvars : no changes
+envs/000003.tfvars : no changes
+EOF
+)"
+  actual_plan_summary="$(printf '%s\n' "$plan_out" | tail -n 3)"
+  [[ "$actual_plan_summary" == "$expected_plan_summary" ]] || {
+    fail "unexpected plan --all summary:
+expected:
+$expected_plan_summary
+actual:
+$actual_plan_summary"
+  }
+) && pass "push --all migrated 000002/000003, skipped orphan, and plan --all showed no changes" || fail "push --all test failed"
+
+it "cleanup"
+rm -rf tmp_test
